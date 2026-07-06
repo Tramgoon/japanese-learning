@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Japanese | Charlie & Demitri</title>
+  <style>
+    :root {
+      --paper: #fff8eb;
+      --paper-deep: #f4e4c8;
+      --ink: #2f2a24;
+      --muted: #766b5d;
+      --line: #ded0b6;
+      --red: #b83a2e;
+      --red-deep: #8f2a23;
+      --gold: #d8a640;
+      --green: #567568;
+      --blue: #465f78;
+      --white: #fffdf8;
+      --shadow: 0 18px 45px rgba(67, 43, 26, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--paper);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(90deg, rgba(184, 58, 46, 0.035) 1px, transparent 1px),
+        linear-gradient(rgba(184, 58, 46, 0.025) 1px, transparent 1px),
+        radial-gradient(circle at 18% 8%, rgba(216, 166, 64, 0.18), transparent 28%),
+        linear-gradient(180deg, #fffaf0 0%, #f3dfbf 100%);
+      background-size: 28px 28px, 28px 28px, auto, auto;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 18px 0 36px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .stamp {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
+      border: 3px solid var(--red);
+      border-radius: 50%;
+      color: var(--red);
+      font-weight: 800;
+      line-height: 1;
+      transform: rotate(-8deg);
+      background: rgba(255, 253, 248, 0.72);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 5vw, 2.5rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .profile-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 280px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.72);
+    }
+
+    .profile-switch button,
+    .mode-switch button,
+    .nav-button,
+    .primary-button,
+    .secondary-button {
+      min-height: 44px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+
+    .profile-switch button {
+      background: transparent;
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .profile-switch button.active {
+      background: var(--red);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(143, 42, 35, 0.22);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(310px, 0.75fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.88);
+      box-shadow: var(--shadow);
+    }
+
+    .daily-card {
+      padding: clamp(18px, 4vw, 34px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .daily-card::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(184, 58, 46, 0.13);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff6e4;
+      color: var(--red-deep);
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .japanese {
+      margin: 0;
+      font-size: clamp(2.25rem, 10vw, 5.7rem);
+      line-height: 1.12;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .translation {
+      margin: 18px 0 0;
+      color: var(--red-deep);
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      line-height: 1.3;
+      font-weight: 850;
+    }
+
+    .reading {
+      margin: 12px 0 0;
+      color: var(--blue);
+      font-size: 1.05rem;
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .note {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(244, 228, 200, 0.52);
+    }
+
+    .note h2,
+    .side h2,
+    .compare h2 {
+      margin: 0 0 8px;
+      color: var(--red-deep);
+      font-size: 0.82rem;
+      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .note p {
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .primary-button {
+      border-color: var(--red-deep);
+      background: var(--red);
+      color: var(--white);
+      font-weight: 850;
+    }
+
+    .secondary-button,
+    .nav-button {
+      border-color: var(--line);
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 750;
+    }
+
+    .primary-button:hover,
+    .secondary-button:hover,
+    .nav-button:hover,
+    .profile-switch button:hover,
+    .mode-switch button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-button[aria-pressed="true"] {
+      background: var(--green);
+      border-color: #3d594e;
+    }
+
+    .secondary-button[aria-pressed="true"] {
+      border-color: var(--gold);
+      background: #fff1c7;
+    }
+
+    .side {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .stat {
+      min-height: 92px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fffaf1;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--red-deep);
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.74);
+    }
+
+    .mode-switch button {
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .mode-switch button.active {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    .calendar-panel,
+    .compare,
+    .export-panel {
+      padding: 14px;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .calendar-title {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .nav-button {
+      width: 42px;
+      min-height: 38px;
+      padding: 0;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .weekday {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-align: center;
+      padding-bottom: 4px;
+      font-weight: 800;
+    }
+
+    .day {
+      aspect-ratio: 1;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(255, 250, 241, 0.9);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: clamp(0.68rem, 2.5vw, 0.9rem);
+      position: relative;
+    }
+
+    .day.empty {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .day.learned {
+      border-color: #3d594e;
+      background: var(--green);
+      color: var(--white);
+      font-weight: 850;
+    }
+
+    .day.today {
+      outline: 2px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    .day.compare-day {
+      align-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      font-size: 0.75rem;
+    }
+
+    .marks {
+      display: flex;
+      gap: 3px;
+      justify-content: center;
+      min-height: 12px;
+    }
+
+    .mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+    }
+
+    .mark.on.charlie {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .mark.on.demitri {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .export-panel {
+      display: grid;
+      gap: 10px;
+    }
+
+    .export-panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      min-height: 20px;
+      color: var(--green);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .compare {
+      display: none;
+    }
+
+    .compare.active {
+      display: block;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .compare-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fffaf1;
+    }
+
+    .compare-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .compare-card dl {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px 12px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .compare-card dt,
+    .compare-card dd {
+      margin: 0;
+    }
+
+    .compare-card dd {
+      color: var(--ink);
+      font-weight: 850;
+    }
+
+    .sentence-list {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .sentence-list summary {
+      cursor: pointer;
+      color: var(--red-deep);
+      font-weight: 850;
+    }
+
+    .sentence-list ol {
+      margin: 12px 0 0;
+      padding-left: 22px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .sentence-list li {
+      margin-bottom: 8px;
+    }
+
+    .sentence-list li em {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 820px) {
+      .topbar,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-switch {
+        min-width: 0;
+      }
+
+      .note-grid,
+      .actions,
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .daily-card {
+        padding: 20px;
+      }
+
+      .daily-card::before {
+        inset: 8px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .app {
+        width: min(100% - 18px, 1120px);
+        padding-top: 10px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .stamp {
+        width: 44px;
+        height: 44px;
+        font-size: 0.9rem;
+      }
+
+      .subtitle {
+        font-size: 0.86rem;
+      }
+
+      .date-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="stamp" aria-hidden="true">日々</div>
+        <div>
+          <h1>Daily Japanese</h1>
+          <p class="subtitle">One shared sentence each day. Separate progress for Charlie and Demitri.</p>
+        </div>
+      </div>
+      <nav class="profile-switch" aria-label="Choose profile">
+        <button type="button" data-profile="charlie">Charlie</button>
+        <button type="button" data-profile="demitri">Demitri</button>
+      </nav>
+    </header>
+
+    <section class="layout">
+      <article class="panel daily-card" aria-labelledby="daily-heading">
+        <div class="date-row">
+          <span id="dateLabel"></span>
+          <span class="pill" id="sentenceNumber"></span>
+        </div>
+
+        <p class="japanese" id="japaneseSentence"></p>
+        <h2 class="translation" id="daily-heading"></h2>
+        <p class="reading" id="romaji"></p>
+
+        <div class="note-grid">
+          <section class="note">
+            <h2>Grammar & Culture</h2>
+            <p id="note"></p>
+          </section>
+          <section class="note">
+            <h2>Pronunciation Guide</h2>
+            <p id="pronunciation"></p>
+          </section>
+        </div>
+
+        <div class="actions" aria-label="Today's progress">
+          <button class="primary-button" id="learnedButton" type="button" aria-pressed="false">Learned</button>
+          <button class="secondary-button" id="learningButton" type="button" aria-pressed="false">Still Learning</button>
+        </div>
+      </article>
+
+      <aside class="side">
+        <section class="panel stats" aria-label="Progress stats">
+          <div class="stat">
+            <span>Current profile</span>
+            <strong id="currentProfile">0</strong>
+          </div>
+          <div class="stat">
+            <span>Personal streak</span>
+            <strong id="streak">0</strong>
+          </div>
+          <div class="stat">
+            <span>Total learned</span>
+            <strong id="totalLearned">0</strong>
+          </div>
+          <div class="stat">
+            <span>Today</span>
+            <strong id="todayStatus">-</strong>
+          </div>
+        </section>
+
+        <div class="mode-switch" aria-label="View mode">
+          <button type="button" id="personalMode" class="active">Personal</button>
+          <button type="button" id="compareMode">Compare</button>
+        </div>
+
+        <section class="panel calendar-panel" id="personalPanel" aria-label="Personal calendar">
+          <div class="calendar-header">
+            <button class="nav-button" type="button" id="prevMonth" aria-label="Previous month">&lt;</button>
+            <h2 class="calendar-title" id="calendarTitle"></h2>
+            <button class="nav-button" type="button" id="nextMonth" aria-label="Next month">&gt;</button>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
+
+        <section class="panel compare" id="comparePanel" aria-label="Compare progress">
+          <h2>Side By Side</h2>
+          <div class="compare-grid" id="compareStats"></div>
+          <div class="calendar-header">
+            <button class="nav-button" type="button" id="comparePrevMonth" aria-label="Previous compare month">&lt;</button>
+            <h2 class="calendar-title" id="compareCalendarTitle"></h2>
+            <button class="nav-button" type="button" id="compareNextMonth" aria-label="Next compare month">&gt;</button>
+          </div>
+          <div class="calendar-grid" id="compareCalendarGrid"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="mark on charlie"></span> Charlie</span>
+            <span class="legend-item"><span class="mark on demitri"></span> Demitri</span>
+          </div>
+        </section>
+
+        <section class="panel export-panel">
+          <h2>Share Progress</h2>
+          <p>Copy your profile summary as text and send it to the other learner.</p>
+          <button class="primary-button" id="exportButton" type="button">Copy My Progress</button>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+      </aside>
+    </section>
+
+    <details class="sentence-list">
+      <summary>Sentence bank</summary>
+      <ol id="sentenceList"></ol>
+    </details>
+  </main>
+
+  <script>
+    const USERS = ["charlie", "demitri"];
+    const STORAGE_KEY = "dailyJapaneseProgress.v1";
+
+    const SENTENCES = [
+      {
+        jp: "おはようございます。",
+        en: "Good morning.",
+        romaji: "Ohayou gozaimasu.",
+        note: "A polite morning greeting. Friends may shorten it to おはよう, but this version works almost anywhere.",
+        say: "say it like: oh-ha-yoh goh-zai-moss"
+      },
+      {
+        jp: "こんにちは。",
+        en: "Hello.",
+        romaji: "Konnichiwa.",
+        note: "A daytime greeting. The final は is pronounced wa because it comes from an older phrase.",
+        say: "say it like: kohn-nee-chee-wah"
+      },
+      {
+        jp: "こんばんは。",
+        en: "Good evening.",
+        romaji: "Konbanwa.",
+        note: "Use this after the day shifts into evening. Like こんにちは, the final は sounds like wa.",
+        say: "say it like: kohn-bahn-wah"
+      },
+      {
+        jp: "ありがとうございます。",
+        en: "Thank you very much.",
+        romaji: "Arigatou gozaimasu.",
+        note: "A standard polite thank-you. It is useful with staff, strangers, hosts, and anyone helping you.",
+        say: "say it like: ah-ree-gah-toh goh-zai-moss"
+      },
+      {
+        jp: "すみません。",
+        en: "Excuse me. / Sorry.",
+        romaji: "Sumimasen.",
+        note: "One of the most useful travel phrases. It can get attention, apologize lightly, or thank someone for trouble.",
+        say: "say it like: soo-mee-mah-sen"
+      },
+      {
+        jp: "お願いします。",
+        en: "Please. / I would like this.",
+        romaji: "Onegaishimasu.",
+        note: "A flexible polite request phrase. Use it after pointing, ordering, asking for help, or handing something over.",
+        say: "say it like: oh-neh-gai-shee-moss"
+      },
+      {
+        jp: "はい、お願いします。",
+        en: "Yes, please.",
+        romaji: "Hai, onegaishimasu.",
+        note: "A natural way to accept an offer politely, such as a bag, receipt, or refill.",
+        say: "say it like: hai, oh-neh-gai-shee-moss"
+      },
+      {
+        jp: "いいえ、大丈夫です。",
+        en: "No, that is okay.",
+        romaji: "Iie, daijoubu desu.",
+        note: "Useful for politely declining. 大丈夫です often means no thanks when paired with a gentle hand gesture.",
+        say: "say it like: ee-eh, dai-joh-boo dess"
+      },
+      {
+        jp: "これはいくらですか。",
+        en: "How much is this?",
+        romaji: "Kore wa ikura desu ka.",
+        note: "これ means this. The question marker か turns the sentence into a question.",
+        say: "say it like: koh-reh wah ee-koo-rah dess kah"
+      },
+      {
+        jp: "これをください。",
+        en: "Please give me this.",
+        romaji: "Kore o kudasai.",
+        note: "Use while pointing at an item. を marks the object being requested and is pronounced o.",
+        say: "say it like: koh-reh oh koo-dah-sai"
+      },
+      {
+        jp: "おすすめは何ですか。",
+        en: "What do you recommend?",
+        romaji: "Osusume wa nan desu ka.",
+        note: "Great in restaurants and shops. おすすめ means recommendation or recommended item.",
+        say: "say it like: oh-soo-soo-meh wah nahn dess kah"
+      },
+      {
+        jp: "水をください。",
+        en: "Water, please.",
+        romaji: "Mizu o kudasai.",
+        note: "A concise restaurant phrase. In Japan, water is commonly served free with meals.",
+        say: "say it like: mee-zoo oh koo-dah-sai"
+      },
+      {
+        jp: "お会計をお願いします。",
+        en: "The bill, please.",
+        romaji: "Okaikei o onegaishimasu.",
+        note: "Say this when ready to pay. Many restaurants expect payment at the register near the exit.",
+        say: "say it like: oh-kai-kay oh oh-neh-gai-shee-moss"
+      },
+      {
+        jp: "英語のメニューはありますか。",
+        en: "Do you have an English menu?",
+        romaji: "Eigo no menyuu wa arimasu ka.",
+        note: "ありますか asks if something exists or is available. メニュー is a borrowed word from English.",
+        say: "say it like: ay-goh no meh-nyoo wah ah-ree-moss kah"
+      },
+      {
+        jp: "ベジタリアン料理はありますか。",
+        en: "Do you have vegetarian dishes?",
+        romaji: "Bejitarian ryouri wa arimasu ka.",
+        note: "料理 means cuisine or dish. Dietary needs often need clear explanation, so this is a helpful starter.",
+        say: "say it like: beh-jee-tah-ree-ahn ryoh-ree wah ah-ree-moss kah"
+      },
+      {
+        jp: "駅はどこですか。",
+        en: "Where is the station?",
+        romaji: "Eki wa doko desu ka.",
+        note: "駅 means station. どこ means where. This pattern works with many places.",
+        say: "say it like: eh-kee wah doh-koh dess kah"
+      },
+      {
+        jp: "トイレはどこですか。",
+        en: "Where is the restroom?",
+        romaji: "Toire wa doko desu ka.",
+        note: "トイレ is the common everyday word for restroom. This is essential for travel.",
+        say: "say it like: toh-ee-reh wah doh-koh dess kah"
+      },
+      {
+        jp: "ここに行きたいです。",
+        en: "I want to go here.",
+        romaji: "Koko ni ikitai desu.",
+        note: "Useful while showing a map or address. 行きたい means want to go.",
+        say: "say it like: koh-koh nee ee-kee-tai dess"
+      },
+      {
+        jp: "この電車は渋谷に行きますか。",
+        en: "Does this train go to Shibuya?",
+        romaji: "Kono densha wa Shibuya ni ikimasu ka.",
+        note: "Swap 渋谷 for any destination. に marks the destination of movement.",
+        say: "say it like: koh-noh den-shah wah shee-boo-yah nee ee-kee-moss kah"
+      },
+      {
+        jp: "切符はどこで買えますか。",
+        en: "Where can I buy a ticket?",
+        romaji: "Kippu wa doko de kaemasu ka.",
+        note: "買えます means can buy. で marks the place where an action happens.",
+        say: "say it like: keep-poo wah doh-koh deh kai-moss kah"
+      },
+      {
+        jp: "右に曲がってください。",
+        en: "Please turn right.",
+        romaji: "Migi ni magatte kudasai.",
+        note: "右 is right. 曲がってください is a polite instruction often heard in directions.",
+        say: "say it like: mee-gee nee mah-gah-teh koo-dah-sai"
+      },
+      {
+        jp: "左に曲がってください。",
+        en: "Please turn left.",
+        romaji: "Hidari ni magatte kudasai.",
+        note: "左 is left. Pairing this with まっすぐ means you can understand basic route guidance.",
+        say: "say it like: hee-dah-ree nee mah-gah-teh koo-dah-sai"
+      },
+      {
+        jp: "まっすぐ行ってください。",
+        en: "Please go straight.",
+        romaji: "Massugu itte kudasai.",
+        note: "まっすぐ means straight ahead. The small っ creates a short pause before the next sound.",
+        say: "say it like: mahs-soo-goo eet-teh koo-dah-sai"
+      },
+      {
+        jp: "写真を撮ってもいいですか。",
+        en: "May I take a photo?",
+        romaji: "Shashin o totte mo ii desu ka.",
+        note: "A polite permission question. It is especially useful in shops, temples, galleries, and with people.",
+        say: "say it like: shah-sheen oh toh-teh moh ee dess kah"
+      },
+      {
+        jp: "少し日本語を話せます。",
+        en: "I can speak a little Japanese.",
+        romaji: "Sukoshi nihongo o hanasemasu.",
+        note: "少し means a little. 話せます is the potential form, meaning can speak.",
+        say: "say it like: soo-koh-shee nee-hohn-goh oh hah-nah-seh-moss"
+      },
+      {
+        jp: "日本語がまだ上手ではありません。",
+        en: "My Japanese is not good yet.",
+        romaji: "Nihongo ga mada jouzu dewa arimasen.",
+        note: "This humble phrase sets expectations politely. まだ means yet or still.",
+        say: "say it like: nee-hohn-goh gah mah-dah joh-zoo deh-wah ah-ree-mah-sen"
+      },
+      {
+        jp: "もう一度お願いします。",
+        en: "One more time, please.",
+        romaji: "Mou ichido onegaishimasu.",
+        note: "Use this when someone speaks too quickly. 一度 means one time.",
+        say: "say it like: moh ee-chee-doh oh-neh-gai-shee-moss"
+      },
+      {
+        jp: "ゆっくり話してください。",
+        en: "Please speak slowly.",
+        romaji: "Yukkuri hanashite kudasai.",
+        note: "ゆっくり means slowly or leisurely. This is direct but polite with ください.",
+        say: "say it like: yook-koo-ree hah-nah-shee-teh koo-dah-sai"
+      },
+      {
+        jp: "わかりました。",
+        en: "I understand.",
+        romaji: "Wakarimashita.",
+        note: "A polite past-tense form that often means got it or understood.",
+        say: "say it like: wah-kah-ree-mah-shee-tah"
+      },
+      {
+        jp: "わかりません。",
+        en: "I do not understand.",
+        romaji: "Wakarimasen.",
+        note: "Clear and polite. Add すみません before it to soften the phrase.",
+        say: "say it like: wah-kah-ree-mah-sen"
+      },
+      {
+        jp: "助けてください。",
+        en: "Please help me.",
+        romaji: "Tasukete kudasai.",
+        note: "Important in urgent situations. It is understood as a direct request for help.",
+        say: "say it like: tah-soo-keh-teh koo-dah-sai"
+      },
+      {
+        jp: "病院は近くにありますか。",
+        en: "Is there a hospital nearby?",
+        romaji: "Byouin wa chikaku ni arimasu ka.",
+        note: "近く means nearby. ありますか asks whether it exists in that area.",
+        say: "say it like: byoh-een wah chee-kah-koo nee ah-ree-moss kah"
+      },
+      {
+        jp: "予約があります。",
+        en: "I have a reservation.",
+        romaji: "Yoyaku ga arimasu.",
+        note: "Useful at hotels and restaurants. 予約 means reservation or booking.",
+        say: "say it like: yoh-yah-koo gah ah-ree-moss"
+      },
+      {
+        jp: "チェックインをお願いします。",
+        en: "Check-in, please.",
+        romaji: "Chekku-in o onegaishimasu.",
+        note: "A simple hotel phrase. Loanwords are often written in katakana, as チェックイン is here.",
+        say: "say it like: chek-koo een oh oh-neh-gai-shee-moss"
+      },
+      {
+        jp: "また来ます。",
+        en: "I will come again.",
+        romaji: "Mata kimasu.",
+        note: "A friendly phrase when leaving a place you liked. また means again.",
+        say: "say it like: mah-tah kee-moss"
+      }
+    ];
+
+    const state = {
+      profile: localStorage.getItem("dailyJapaneseProfile") || "charlie",
+      monthCursor: startOfMonth(new Date()),
+      compareMonthCursor: startOfMonth(new Date()),
+      mode: "personal",
+      progress: loadProgress()
+    };
+
+    const els = {
+      dateLabel: document.getElementById("dateLabel"),
+      sentenceNumber: document.getElementById("sentenceNumber"),
+      japaneseSentence: document.getElementById("japaneseSentence"),
+      dailyHeading: document.getElementById("daily-heading"),
+      romaji: document.getElementById("romaji"),
+      note: document.getElementById("note"),
+      pronunciation: document.getElementById("pronunciation"),
+      learnedButton: document.getElementById("learnedButton"),
+      learningButton: document.getElementById("learningButton"),
+      currentProfile: document.getElementById("currentProfile"),
+      streak: document.getElementById("streak"),
+      totalLearned: document.getElementById("totalLearned"),
+      todayStatus: document.getElementById("todayStatus"),
+      calendarTitle: document.getElementById("calendarTitle"),
+      calendarGrid: document.getElementById("calendarGrid"),
+      comparePanel: document.getElementById("comparePanel"),
+      personalPanel: document.getElementById("personalPanel"),
+      compareStats: document.getElementById("compareStats"),
+      compareCalendarTitle: document.getElementById("compareCalendarTitle"),
+      compareCalendarGrid: document.getElementById("compareCalendarGrid"),
+      toast: document.getElementById("toast"),
+      sentenceList: document.getElementById("sentenceList")
+    };
+
+    function loadProgress() {
+      const fallback = {
+        charlie: { learned: {}, learning: {} },
+        demitri: { learned: {}, learning: {} }
+      };
+
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        USERS.forEach((user) => {
+          fallback[user].learned = parsed?.[user]?.learned || {};
+          fallback[user].learning = parsed?.[user]?.learning || {};
+        });
+      } catch (error) {
+        return fallback;
+      }
+
+      return fallback;
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      localStorage.setItem("dailyJapaneseProfile", state.profile);
+    }
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function toDateKey(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function startOfMonth(date) {
+      return new Date(date.getFullYear(), date.getMonth(), 1);
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function sentenceIndexForDate(date) {
+      const firstDay = new Date(date.getFullYear(), 0, 1);
+      const dayOfYear = Math.floor((startOfDay(date) - firstDay) / 86400000);
+      return dayOfYear % SENTENCES.length;
+    }
+
+    function startOfDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function formatLongDate(date) {
+      return date.toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function formatMonth(date) {
+      return date.toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function titleName(user) {
+      return user.charAt(0).toUpperCase() + user.slice(1);
+    }
+
+    function isLearned(user, dateKey) {
+      return Boolean(state.progress[user].learned[dateKey]);
+    }
+
+    function isLearning(user, dateKey) {
+      return Boolean(state.progress[user].learning[dateKey]);
+    }
+
+    function setTodayStatus(status) {
+      const key = toDateKey(new Date());
+      const user = state.profile;
+
+      if (status === "learned") {
+        state.progress[user].learned[key] = true;
+        delete state.progress[user].learning[key];
+      } else {
+        state.progress[user].learning[key] = true;
+        delete state.progress[user].learned[key];
+      }
+
+      saveProgress();
+      render();
+    }
+
+    function learnedCount(user) {
+      return Object.keys(state.progress[user].learned).length;
+    }
+
+    function learningCount(user) {
+      return Object.keys(state.progress[user].learning).length;
+    }
+
+    function streakFor(user) {
+      let streak = 0;
+      let cursor = startOfDay(new Date());
+
+      while (isLearned(user, toDateKey(cursor))) {
+        streak += 1;
+        cursor = addDays(cursor, -1);
+      }
+
+      return streak;
+    }
+
+    function lastLearnedDate(user) {
+      const dates = Object.keys(state.progress[user].learned).sort();
+      return dates.length ? dates[dates.length - 1] : "None yet";
+    }
+
+    function renderDailySentence() {
+      const today = new Date();
+      const index = sentenceIndexForDate(today);
+      const sentence = SENTENCES[index];
+
+      els.dateLabel.textContent = formatLongDate(today);
+      els.sentenceNumber.textContent = `Sentence ${index + 1} of ${SENTENCES.length}`;
+      els.japaneseSentence.textContent = sentence.jp;
+      els.dailyHeading.textContent = sentence.en;
+      els.romaji.textContent = sentence.romaji;
+      els.note.textContent = sentence.note;
+      els.pronunciation.textContent = sentence.say;
+    }
+
+    function renderProfileControls() {
+      document.querySelectorAll("[data-profile]").forEach((button) => {
+        const active = button.dataset.profile === state.profile;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-current", active ? "true" : "false");
+      });
+    }
+
+    function renderStats() {
+      const key = toDateKey(new Date());
+      const user = state.profile;
+      const learned = isLearned(user, key);
+      const learning = isLearning(user, key);
+
+      els.currentProfile.textContent = titleName(user);
+      els.streak.textContent = streakFor(user);
+      els.totalLearned.textContent = learnedCount(user);
+      els.todayStatus.textContent = learned ? "Done" : learning ? "Soon" : "Open";
+      els.learnedButton.setAttribute("aria-pressed", learned ? "true" : "false");
+      els.learningButton.setAttribute("aria-pressed", learning ? "true" : "false");
+    }
+
+    function renderCalendar() {
+      els.calendarTitle.textContent = formatMonth(state.monthCursor);
+      els.calendarGrid.innerHTML = "";
+      renderWeekdays(els.calendarGrid);
+
+      monthCells(state.monthCursor).forEach((date) => {
+        const cell = document.createElement("div");
+
+        if (!date) {
+          cell.className = "day empty";
+          els.calendarGrid.appendChild(cell);
+          return;
+        }
+
+        const key = toDateKey(date);
+        cell.className = "day";
+        cell.textContent = String(date.getDate());
+        cell.title = `${key}: ${isLearned(state.profile, key) ? "Learned" : "Not completed"}`;
+        cell.classList.toggle("learned", isLearned(state.profile, key));
+        cell.classList.toggle("today", key === toDateKey(new Date()));
+        els.calendarGrid.appendChild(cell);
+      });
+    }
+
+    function renderWeekdays(container) {
+      ["S", "M", "T", "W", "T", "F", "S"].forEach((day) => {
+        const label = document.createElement("div");
+        label.className = "weekday";
+        label.textContent = day;
+        container.appendChild(label);
+      });
+    }
+
+    function monthCells(monthDate) {
+      const first = startOfMonth(monthDate);
+      const totalDays = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      const cells = [];
+
+      for (let i = 0; i < first.getDay(); i += 1) {
+        cells.push(null);
+      }
+
+      for (let day = 1; day <= totalDays; day += 1) {
+        cells.push(new Date(first.getFullYear(), first.getMonth(), day));
+      }
+
+      while (cells.length % 7 !== 0) {
+        cells.push(null);
+      }
+
+      return cells;
+    }
+
+    function renderCompare() {
+      els.compareStats.innerHTML = USERS.map((user) => `
+        <section class="compare-card">
+          <h3>${titleName(user)}</h3>
+          <dl>
+            <dt>Streak</dt><dd>${streakFor(user)}</dd>
+            <dt>Total learned</dt><dd>${learnedCount(user)}</dd>
+            <dt>Still learning</dt><dd>${learningCount(user)}</dd>
+            <dt>Last learned</dt><dd>${lastLearnedDate(user)}</dd>
+          </dl>
+        </section>
+      `).join("");
+
+      els.compareCalendarTitle.textContent = formatMonth(state.compareMonthCursor);
+      els.compareCalendarGrid.innerHTML = "";
+      renderWeekdays(els.compareCalendarGrid);
+
+      monthCells(state.compareMonthCursor).forEach((date) => {
+        const cell = document.createElement("div");
+
+        if (!date) {
+          cell.className = "day empty";
+          els.compareCalendarGrid.appendChild(cell);
+          return;
+        }
+
+        const key = toDateKey(date);
+        const charlieDone = isLearned("charlie", key);
+        const demitriDone = isLearned("demitri", key);
+        cell.className = "day compare-day";
+        cell.classList.toggle("today", key === toDateKey(new Date()));
+        cell.title = `${key}: Charlie ${charlieDone ? "learned" : "open"}, Demitri ${demitriDone ? "learned" : "open"}`;
+        cell.innerHTML = `
+          <span>${date.getDate()}</span>
+          <span class="marks" aria-hidden="true">
+            <span class="mark charlie ${charlieDone ? "on" : ""}"></span>
+            <span class="mark demitri ${demitriDone ? "on" : ""}"></span>
+          </span>
+        `;
+        els.compareCalendarGrid.appendChild(cell);
+      });
+    }
+
+    function renderMode() {
+      const compare = state.mode === "compare";
+      els.personalPanel.style.display = compare ? "none" : "block";
+      els.comparePanel.classList.toggle("active", compare);
+      document.getElementById("personalMode").classList.toggle("active", !compare);
+      document.getElementById("compareMode").classList.toggle("active", compare);
+    }
+
+    function renderSentenceList() {
+      els.sentenceList.innerHTML = SENTENCES.map((sentence) => (
+        `<li><strong>${sentence.jp}</strong> ${sentence.en}<br><em>${sentence.say}</em></li>`
+      )).join("");
+    }
+
+    function render() {
+      renderDailySentence();
+      renderProfileControls();
+      renderStats();
+      renderCalendar();
+      renderCompare();
+      renderMode();
+    }
+
+    function exportText() {
+      const user = state.profile;
+      const today = toDateKey(new Date());
+      const index = sentenceIndexForDate(new Date()) + 1;
+      return [
+        `Daily Japanese Progress for ${titleName(user)}`,
+        `Date: ${today}`,
+        `Today's sentence: ${index} of ${SENTENCES.length}`,
+        `Today status: ${isLearned(user, today) ? "Learned" : isLearning(user, today) ? "Still learning" : "Not marked"}`,
+        `Current streak: ${streakFor(user)} day(s)`,
+        `Total learned: ${learnedCount(user)}`,
+        `Still learning marked: ${learningCount(user)}`,
+        `Last learned date: ${lastLearnedDate(user)}`
+      ].join("\n");
+    }
+
+    async function copyProgress() {
+      const text = exportText();
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+        els.toast.textContent = "Progress copied.";
+      } catch (error) {
+        els.toast.textContent = text;
+      }
+
+      window.setTimeout(() => {
+        if (els.toast.textContent === "Progress copied.") {
+          els.toast.textContent = "";
+        }
+      }, 2400);
+    }
+
+    document.querySelectorAll("[data-profile]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.profile = button.dataset.profile;
+        saveProgress();
+        render();
+      });
+    });
+
+    els.learnedButton.addEventListener("click", () => setTodayStatus("learned"));
+    els.learningButton.addEventListener("click", () => setTodayStatus("learning"));
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      state.monthCursor = new Date(state.monthCursor.getFullYear(), state.monthCursor.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      state.monthCursor = new Date(state.monthCursor.getFullYear(), state.monthCursor.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    document.getElementById("comparePrevMonth").addEventListener("click", () => {
+      state.compareMonthCursor = new Date(state.compareMonthCursor.getFullYear(), state.compareMonthCursor.getMonth() - 1, 1);
+      renderCompare();
+    });
+    document.getElementById("compareNextMonth").addEventListener("click", () => {
+      state.compareMonthCursor = new Date(state.compareMonthCursor.getFullYear(), state.compareMonthCursor.getMonth() + 1, 1);
+      renderCompare();
+    });
+    document.getElementById("personalMode").addEventListener("click", () => {
+      state.mode = "personal";
+      renderMode();
+    });
+    document.getElementById("compareMode").addEventListener("click", () => {
+      state.mode = "compare";
+      renderMode();
+    });
+    document.getElementById("exportButton").addEventListener("click", copyProgress);
+
+    renderSentenceList();
+    render();
+  </script>
+</body>
+</html>
